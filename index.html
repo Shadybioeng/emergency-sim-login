@@ -92,7 +92,7 @@ const T = {
     sendfail:"The code could not be sent: {m}", wait:"Please wait {s} s before requesting a new code.", neterr:"The connection failed: {m}", retry:"Try again",
     prof:"Request access", profsub:"Needed once. Dr Shady Alkhazzam reviews each request.", name:"Full name", country:"Country", job:"Role", inst:"Institution (optional)",
     jobs:{phy:"Physician",nur:"Nurse",mp:"Medical physicist / radiation protection officer",cd:"Civil defence / ambulance",em:"Emergency management / command room",stu:"Student / trainee",pub:"Member of the public",oth:"Other"},
-    consent:"I agree that my name, email, country, role, institution and the times I open the tools are kept, only to manage access and improve this course.", save:"Send the request", need:"Please fill in all required fields and tick the agreement.",
+    consent:"I agree that my name, email, country, role and institution are kept, with a record of my use of the tools: times, length of use, pages viewed, the country I connect from, and attempts to copy, print or save. It is used only to manage access and improve this course.", nt:"Before you continue", ns:"Please read this once.", ni:["Your name and email appear in a light colour on every page, also when you print.", "We record when you open and leave each tool, how long you use it and the pages you view.", "We record the country you connect from (approximate).", "We record attempts to copy, print or save a page. The copied text itself is not kept.", "Only Dr Shady Alkhazzam sees this record. It is used to manage access and to improve the tools."], nq:"Questions, or a request to see or delete your record: Shadybioeng@gmail.com", nb:"I understand and agree, continue", save:"Send the request", need:"Please fill in all required fields and tick the agreement.",
     pend:"Request received", pendp:"Thank you, {n}. Your request is waiting for approval. You can enter with the same email as soon as it is approved.", recheck:"Check again", stillp:"Not approved yet.",
     closed:"Access is not open", closedp:"Your account does not have access at the moment. If you think this is a mistake, write to Shadybioeng@gmail.com.",
     pick:"Choose a tool", hi:"Signed in as {e}", out:"Sign out", loading:"Loading: {a}", loadfail:"The tool could not be loaded: {m}",
@@ -106,7 +106,7 @@ const T = {
     sendfail:"تعذّر إرسال الرمز: {m}", wait:"انتظر {s} ثانية قبل طلب رمز جديد.", neterr:"تعذّر الاتصال: {m}", retry:"حاول مرة أخرى",
     prof:"طلب الدخول", profsub:"يُملأ مرة واحدة فقط، ويراجع د. شادي الخزام كل طلب.", name:"الاسم الكامل", country:"البلد", job:"الوظيفة", inst:"جهة العمل (اختياري)",
     jobs:{phy:"طبيب",nur:"ممرض",mp:"فيزيائي طبي / مسؤول وقاية من الإشعاع",cd:"دفاع مدني / إسعاف",em:"إدارة الطوارئ / غرفة القيادة",stu:"طالب / متدرب",pub:"من الجمهور",oth:"أخرى"},
-    consent:"أوافق على حفظ اسمي وبريدي وبلدي ووظيفتي وجهة عملي وأوقات فتحي للأدوات، لإدارة الدخول وتحسين هذا الكورس فقط.", save:"أرسل الطلب", need:"املأ الحقول المطلوبة وضع علامة على الموافقة.",
+    consent:"أوافق على حفظ اسمي وبريدي وبلدي ووظيفتي وجهة عملي، مع سجل استخدامي للأدوات: الأوقات، ومدة الاستخدام، والصفحات التي أشاهدها، والبلد الذي أتصل منه، ومحاولات النسخ أو الطباعة أو الحفظ. ويُستعمل ذلك فقط لإدارة الدخول وتحسين هذا الكورس.", nt:"قبل أن تتابع", ns:"اقرأ هذا مرة واحدة فقط.", ni:["يظهر اسمك وبريدك بلون فاتح على كل صفحة، وعند الطباعة أيضاً.", "نسجّل وقت فتحك لكل أداة ووقت خروجك منها، ومدة استخدامك، والصفحات التي تشاهدها.", "نسجّل البلد الذي تتصل منه (بشكل تقريبي).", "نسجّل محاولات نسخ الصفحة أو طباعتها أو حفظها، ولا نحتفظ بالنص المنسوخ نفسه.", "لا يرى هذا السجل إلا د. شادي الخزام، ويُستعمل لإدارة الدخول وتحسين الأدوات."], nq:"للاستفسار، أو لطلب الاطلاع على سجلك أو حذفه: Shadybioeng@gmail.com", nb:"فهمت وأوافق، متابعة", save:"أرسل الطلب", need:"املأ الحقول المطلوبة وضع علامة على الموافقة.",
     pend:"وصل طلبك", pendp:"شكراً لك يا {n}. طلبك ينتظر الموافقة، وستتمكن من الدخول بالبريد نفسه فور الموافقة عليه.", recheck:"تحقق مرة أخرى", stillp:"لم تتم الموافقة بعد.",
     closed:"الدخول غير متاح", closedp:"حسابك لا يملك صلاحية الدخول حالياً. إن كنت ترى أن هذا خطأ، فاكتب إلى Shadybioeng@gmail.com.",
     pick:"اختر الأداة", hi:"دخلت باسم {e}", out:"تسجيل الخروج", loading:"جارٍ التحميل: {a}", loadfail:"تعذّر تحميل الأداة: {m}",
@@ -186,7 +186,7 @@ function vRequest(me) {
     const a = { p_name: $("nm").value.trim(), p_country: $("co").value.trim(), p_job: $("jb").value, p_inst: $("in").value.trim(), p_consent: $("cs").checked };
     if (a.p_name.length < 2 || !a.p_country || !a.p_job || !a.p_consent) return msg(tr("need"));
     $("sv").disabled = true;
-    try { await rpc("em_request", a); route(); } catch (e) { $("sv").disabled = false; msg(tr("neterr", { m: e.message })); } };
+    try { await rpc("em_request", a); await Usage.agree(); route(); } catch (e) { $("sv").disabled = false; msg(tr("neterr", { m: e.message })); } };
 }
 /* ---- 4. waiting for approval, or closed ---- */
 function vPending(me) {
@@ -235,6 +235,87 @@ function markCss(me) {
   return `html::after{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;background-image:url("data:image/svg+xml,${encodeURIComponent(svg)}");-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
 }
 
+/* ---- usage record (shared/sign-in/usage.js). It keeps: tool, times, length of use, page titles, country of the
+   connection (found by the server) or the time zone, and how many times the person tried to copy, save or print.
+   It never keeps the copied text or what is typed. Without usage.sql in the project everything works, unrecorded. ---- */
+const Usage = (() => {
+  const KEEP = { method: "POST", keepalive: true };
+  let on = false, id = 0, site = "", app = "", token = "", secs = 0, pages = {}, events = {}, copyMax = 0, lastAct = 0, busy = false, again = false;
+  const auth = async () => { const { data: { session } } = await sb.auth.getSession(); token = session ? session.access_token : ""; };
+  const call = async (fn, body) => {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { ...KEEP, headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  };
+  /* must the notice be shown first? */
+  async function needNotice() { try { await auth(); const m = await call("usage_me", {}); on = true; return !m.ack; } catch (e) { on = false; return false; } }
+  async function agree() { try { await auth(); await call("usage_agree", {}); } catch (e) {} }
+
+  const open = async () => { id = await call("usage_open", { p_site: site, p_app: app, p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "" }); };
+  async function send(leaving) {
+    if (!id) return; if (busy && !leaving) { again = true; return; }
+    const b = { p_visit: id, p_secs: secs, p_pages: pages, p_events: events, p_copy_max: copyMax };
+    secs = 0; pages = {}; events = {}; busy = true;
+    try {
+      if (!leaving) await auth();                       // the token is renewed here; when leaving there is no time to wait
+      if (await call("usage_ping", b) === false && !leaving) {   // 30 minutes without use: this is a new visit
+        await open();
+        if (Object.keys(b.p_events).length) await call("usage_ping", { ...b, p_visit: id, p_secs: 0, p_pages: {} });
+      }
+    } catch (e) {                                       // keep it for the next time
+      secs += b.p_secs; for (const k in b.p_pages) pages[k] = (pages[k] || 0) + b.p_pages[k]; for (const k in b.p_events) events[k] = (events[k] || 0) + b.p_events[k];
+    } finally { busy = false; if (again) { again = false; send(); } }
+  }
+  /* the title of the part on the screen: the lowest heading that has passed the middle of the window */
+  function pageTitle() {
+    let best = null, top = -1e9, first = null, ft = 1e9;
+    for (const h of document.querySelectorAll("h1,h2")) {
+      const r = h.getBoundingClientRect(); if (!r.height || !h.offsetParent || h.closest("[aria-hidden=true]")) continue;
+      const box = h.closest("dialog,[role=dialog]"); if (box && box.getBoundingClientRect().bottom <= 0) continue;
+      if (r.top <= innerHeight * .5) { if (r.top > top) { top = r.top; best = h; } } else if (r.top < ft) { ft = r.top; first = h; }
+    }
+    const h = best || first;
+    return (h ? h.innerText : document.title).replace(/\s+/g, " ").replace(/^\d(?=[^\s\d.])/, "").replace(/\d+\s*(?:\/|of|من)\s*\d+/g, "…").trim().slice(0, 90) || app;
+  }
+  const count = k => { events[k] = (events[k] || 0) + 1; lastAct = Date.now(); };
+  const seen = new WeakSet();
+  function watch(w) {
+    let d; try { d = w.document; } catch (e) { return; }
+    if (!d || seen.has(d)) return; seen.add(d);
+    for (const t of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"]) w.addEventListener(t, () => { lastAct = Date.now(); }, { passive: true, capture: true });
+    const copied = e => { if (e.target.closest && e.target.closest("input,textarea")) return;
+      const n = String(w.getSelection() || "").trim().length; if (!n) return; copyMax = Math.max(copyMax, n); count("copy"); };
+    w.addEventListener("copy", copied, true); w.addEventListener("cut", copied, true);
+    w.addEventListener("beforeprint", () => { count("print"); send(); });
+    w.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.repeat) return;
+      if (e.code === "KeyS") { count("save"); send(); } else if (e.code === "KeyU") { count("source"); send(); } }, true);
+  }
+  async function start(s, a) {
+    if (!on) return;
+    site = s; app = a; lastAct = Date.now();
+    try { await auth(); await open(); } catch (e) { return; }
+    watch(window);
+    let last = Date.now(), sent = Date.now();
+    setInterval(() => {
+      const now = Date.now(), d = Math.min(10, Math.round((now - last) / 1000)); last = now;
+      for (let i = 0; i < frames.length; i++) watch(frames[i]);        // the simulator inside a course
+      if (document.hidden || now - lastAct > 5 * 60000) return;        // not looking, or away for 5 minutes
+      secs += d; const t = pageTitle(); pages[t] = (pages[t] || 0) + d;
+      if (now - sent >= 60000) { sent = now; send(); }
+    }, 5000);
+    document.addEventListener("visibilitychange", () => send(document.hidden));
+    window.addEventListener("pagehide", () => send(true));
+  }
+  return { needNotice, agree, start };
+})();
+
+/* ---- the notice, once per person ---- */
+function vNotice(me) {
+  show(() => vNotice(me), head(tr("nt"), tr("ns")) + `<ul style="padding-inline-start:20px;margin:0">${T[L].ni.map(x => `<li style="margin:7px 0">${esc(x)}</li>`).join("")}</ul><p class="sub" style="margin:14px 0 0">${esc(tr("nq"))}</p><button class="btn" id="ok">${tr("nb")}</button>`);
+  $("ok").onclick = async () => { $("ok").disabled = true; await Usage.agree(); enter(me); };
+}
+function enter(me, menu) { if (menu !== true && APPS[want]) return openApp(want, me); vMenu(me); }
+
 /* ---- load the tool from the private bucket and replace this page with it ---- */
 async function openApp(k, me) {
   const a = APPS[k];
@@ -253,6 +334,7 @@ async function openApp(k, me) {
   addMenuButton();
   /* The course moves between its pages with #..., which also fires popstate: reload only when the tool itself changes */
   window.addEventListener("popstate", () => { if (new URLSearchParams(location.search).get("app") !== k) location.reload(); });
+  Usage.start("emergency", k);
 }
 /* small button in the corner of every tool: back to the list of tools.
    Hidden during the worked example of the simulator: on a phone it would cover "Leave the example". */
@@ -280,8 +362,8 @@ async function route(menu) {
     $("mark").textContent = markCss(me);
     if (me.state === "none") return vRequest(me);
     if (me.state === "pending" || me.state === "closed") return vPending(me);
-    if (menu !== true && APPS[want]) return openApp(want, me);
-    vMenu(me);
+    if (await Usage.needNotice()) return vNotice(me);
+    enter(me, menu);
   } catch (e) { vError(e); }
 }
 route();
